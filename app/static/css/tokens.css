@@ -1,0 +1,53 @@
+:root {
+  /* Surfaces — Editorial Research Lab */
+  --bg-canvas: #f5f4ef;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #faf9f5;
+  --bg-subtle: #eceae2;
+  --bg-hover: #f9f8f4;
+
+  /* Borders */
+  --border-subtle: #e4e1d6;
+  --border-strong: #cfcbc0;
+
+  /* Ink Typography */
+  --text-primary: #202923;
+  --text-secondary: #4b554e;
+  --text-muted: #707a73;
+
+  /* Brand & Editorial Accents */
+  --accent: #315e52;
+  --accent-hover: #24473e;
+  --accent-soft: #ebf2ef;
+  --accent-border: #c5d8d2;
+  --amber-accent: #c28b48;
+
+  /* Muted Semantic Sentiment Tokens */
+  --pos-bg: #edf4f0;
+  --pos-text: #275345;
+  --pos-border: #c3d9ce;
+  --pos-bar: #3b7361;
+
+  --neu-bg: #f9f3e9;
+  --neu-text: #8a5d24;
+  --neu-border: #e8d3b0;
+  --neu-bar: #c28b48;
+
+  --neg-bg: #f9ecea;
+  --neg-text: #94392f;
+  --neg-border: #e7c2bc;
+  --neg-bar: #b24c40;
+
+  /* Typography */
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout & Restrained Radii */
+  --sidebar-width: 228px;
+  --topbar-height: 62px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-xs: none;
+  --transition-fast: 120ms ease;
+}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Review{% endblock %}
+{% block page_title %}Single Review Analysis{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('dashboard.history') }}" class="btn btn-neutral">Review History</a>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <!-- Left Column: Input Workbench -->
+    <div class="col-lg-6">
+      <div class="surface-card">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Review Input</h2>
+          <div class="d-flex gap-1">
+            <button type="button" class="btn btn-sm btn-neutral sample-fill-btn" data-sample="pos">Positive sample</button>
+            <button type="button" class="btn btn-sm btn-neutral sample-fill-btn" data-sample="neu">Neutral sample</button>
+            <button type="button" class="btn btn-sm btn-neutral sample-fill-btn" data-sample="neg">Negative sample</button>
+          </div>
+        </div>
+        <div class="surface-card-body">
+          <form id="analyze-form">
+            <div class="row g-3 mb-3">
+              <div class="col-sm-7">
+                <label for="product_name" class="form-label-sm">Product Name <span class="text-muted fw-normal">(optional)</span></label>
+                <input type="text" class="form-control" id="product_name" name="product_name" maxlength="150" placeholder="e.g. Studio Wireless Headphones">
+              </div>
+              <div class="col-sm-5">
+                <label for="product_category" class="form-label-sm">Category <span class="text-muted fw-normal">(optional)</span></label>
+                <input type="text" class="form-control" id="product_category" name="product_category" maxlength="100" placeholder="e.g. Audio">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="review_text" class="form-label-sm mb-0">Customer Review</label>
+                <span id="char-counter" class="text-muted tabular-nums" style="font-size: 11.5px;">0 / {{ max_chars }}</span>
+              </div>
+              <textarea class="form-control" id="review_text" name="review_text" rows="6" maxlength="{{ max_chars }}" required placeholder="Paste or type a customer product review to classify its sentiment..."></textarea>
+            </div>
+
+            <div class="mb-4 p-2 px-3 border rounded" style="background-color: var(--bg-canvas); font-size: 12.5px;">
+              <span class="text-secondary">Classification Engine:</span>
+              <strong class="ms-1">Custom ML (TF-IDF + Logistic Regression)</strong>
+              <span class="text-muted ms-1">&middot; {{ engine_status.custom_ml.message }}</span>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between">
+              <button type="button" id="clear-form-btn" class="btn btn-neutral">Reset</button>
+              <button type="submit" id="analyze-submit-btn" class="btn btn-accent">
+                <span class="btn-label">Analyze Sentiment</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Prediction Results -->
+    <div class="col-lg-6">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Classification Results</h2>
+        </div>
+        <div class="surface-card-body" id="results-container">
+          <div class="empty-state py-5">
+            <div class="empty-state-title">Ready to classify</div>
+            <div style="font-size: 13px;">Submit a product review to inspect sentiment, class probabilities, and key contributing terms.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}

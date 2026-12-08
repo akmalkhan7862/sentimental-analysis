@@ -1,0 +1,382 @@
+{
+  "model_version": "tfidf-logreg-20261208-151409",
+  "algorithm": "TF-IDF + Logistic Regression",
+  "selected_candidate": "tuned_25k_c1.0_balanced",
+  "dataset_name": "reviews_dataset.csv",
+  "train_count": 16000,
+  "test_count": 4000,
+  "trained_at": "2026-12-08T15:14:09.692620+00:00",
+  "dataset_stats": {
+    "raw_rows": 20000,
+    "missing_rows": 0,
+    "dropped_rows": 0,
+    "valid_rows": 20000,
+    "duplicate_rows_detected": 91,
+    "deduplicated": false,
+    "class_distribution": {
+      "negative": 7979,
+      "neutral": 3957,
+      "positive": 8064
+    }
+  },
+  "hyperparameters": {
+    "tfidf_ngram_range": [
+      1,
+      2
+    ],
+    "tfidf_max_features": 25000,
+    "tfidf_min_df": 2,
+    "tfidf_max_df": 0.95,
+    "tfidf_sublinear_tf": true,
+    "logreg_C": 1.0,
+    "logreg_max_iter": 1000,
+    "logreg_class_weight": "balanced"
+  },
+  "baseline_metrics": {
+    "name": "baseline_12k_c1.5_balanced",
+    "accuracy": 0.691,
+    "f1_macro": 0.65,
+    "f1_weighted": 0.6985,
+    "per_class_f1": {
+      "negative": 0.7478,
+      "neutral": 0.4121,
+      "positive": 0.7901
+    },
+    "hyperparameters": {
+      "tfidf_ngram_range": [
+        1,
+        2
+      ],
+      "tfidf_max_features": 12000,
+      "tfidf_min_df": 2,
+      "tfidf_max_df": 1.0,
+      "tfidf_sublinear_tf": true,
+      "logreg_C": 1.5,
+      "logreg_max_iter": 1000,
+      "logreg_class_weight": "balanced"
+    }
+  },
+  "tuning_trials": [
+    {
+      "name": "baseline_12k_c1.5_balanced",
+      "accuracy": 0.691,
+      "f1_macro": 0.65,
+      "f1_weighted": 0.6985,
+      "per_class_f1": {
+        "negative": 0.7478,
+        "neutral": 0.4121,
+        "positive": 0.7901
+      },
+      "hyperparameters": {
+        "tfidf_ngram_range": [
+          1,
+          2
+        ],
+        "tfidf_max_features": 12000,
+        "tfidf_min_df": 2,
+        "tfidf_max_df": 1.0,
+        "tfidf_sublinear_tf": true,
+        "logreg_C": 1.5,
+        "logreg_max_iter": 1000,
+        "logreg_class_weight": "balanced"
+      }
+    },
+    {
+      "name": "tuned_25k_c1.0_balanced",
+      "accuracy": 0.6963,
+      "f1_macro": 0.6547,
+      "f1_weighted": 0.7026,
+      "per_class_f1": {
+        "negative": 0.7531,
+        "neutral": 0.4193,
+        "positive": 0.7917
+      },
+      "hyperparameters": {
+        "tfidf_ngram_range": [
+          1,
+          2
+        ],
+        "tfidf_max_features": 25000,
+        "tfidf_min_df": 2,
+        "tfidf_max_df": 0.95,
+        "tfidf_sublinear_tf": true,
+        "logreg_C": 1.0,
+        "logreg_max_iter": 1000,
+        "logreg_class_weight": "balanced"
+      }
+    },
+    {
+      "name": "tuned_30k_c1.0_balanced",
+      "accuracy": 0.6955,
+      "f1_macro": 0.6541,
+      "f1_weighted": 0.7019,
+      "per_class_f1": {
+        "negative": 0.7515,
+        "neutral": 0.419,
+        "positive": 0.7916
+      },
+      "hyperparameters": {
+        "tfidf_ngram_range": [
+          1,
+          2
+        ],
+        "tfidf_max_features": 30000,
+        "tfidf_min_df": 2,
+        "tfidf_max_df": 0.95,
+        "tfidf_sublinear_tf": true,
+        "logreg_C": 1.0,
+        "logreg_max_iter": 1000,
+        "logreg_class_weight": "balanced"
+      }
+    },
+    {
+      "name": "tuned_30k_c1.5_balanced",
+      "accuracy": 0.694,
+      "f1_macro": 0.6502,
+      "f1_weighted": 0.6995,
+      "per_class_f1": {
+        "negative": 0.7513,
+        "neutral": 0.4082,
+        "positive": 0.7911
+      },
+      "hyperparameters": {
+        "tfidf_ngram_range": [
+          1,
+          2
+        ],
+        "tfidf_max_features": 30000,
+        "tfidf_min_df": 2,
+        "tfidf_max_df": 0.95,
+        "tfidf_sublinear_tf": true,
+        "logreg_C": 1.5,
+        "logreg_max_iter": 1000,
+        "logreg_class_weight": "balanced"
+      }
+    },
+    {
+      "name": "tuned_30k_c1.0_unweighted",
+      "accuracy": 0.7192,
+      "f1_macro": 0.6206,
+      "f1_weighted": 0.6904,
+      "per_class_f1": {
+        "negative": 0.7792,
+        "neutral": 0.2779,
+        "positive": 0.8048
+      },
+      "hyperparameters": {
+        "tfidf_ngram_range": [
+          1,
+          2
+        ],
+        "tfidf_max_features": 30000,
+        "tfidf_min_df": 2,
+        "tfidf_max_df": 0.95,
+        "tfidf_sublinear_tf": true,
+        "logreg_C": 1.0,
+        "logreg_max_iter": 1000,
+        "logreg_class_weight": null
+      }
+    }
+  ],
+  "accuracy": 0.6963,
+  "precision_macro": 0.6562,
+  "recall_macro": 0.6557,
+  "f1_macro": 0.6547,
+  "f1_weighted": 0.7026,
+  "classification_report": {
+    "negative": {
+      "precision": 0.7601,
+      "recall": 0.7462,
+      "f1_score": 0.7531,
+      "support": 1596
+    },
+    "neutral": {
+      "precision": 0.3878,
+      "recall": 0.4564,
+      "f1_score": 0.4193,
+      "support": 791
+    },
+    "positive": {
+      "precision": 0.8209,
+      "recall": 0.7644,
+      "f1_score": 0.7917,
+      "support": 1613
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "matrix": [
+      [
+        1191,
+        310,
+        95
+      ],
+      [
+        256,
+        361,
+        174
+      ],
+      [
+        120,
+        260,
+        1233
+      ]
+    ]
+  },
+  "top_features": {
+    "negative": [
+      {
+        "term": "not",
+        "weight": 4.8829
+      },
+      {
+        "term": "not work",
+        "weight": 3.1515
+      },
+      {
+        "term": "disappointed",
+        "weight": 2.882
+      },
+      {
+        "term": "never",
+        "weight": 2.7844
+      },
+      {
+        "term": "broke",
+        "weight": 2.7745
+      },
+      {
+        "term": "return",
+        "weight": 2.6328
+      },
+      {
+        "term": "terrible",
+        "weight": 2.5054
+      },
+      {
+        "term": "not recommend",
+        "weight": 2.3533
+      },
+      {
+        "term": "even",
+        "weight": 2.3351
+      },
+      {
+        "term": "money",
+        "weight": 2.2049
+      },
+      {
+        "term": "not worth",
+        "weight": 2.1221
+      },
+      {
+        "term": "not buy",
+        "weight": 2.1042
+      }
+    ],
+    "neutral": [
+      {
+        "term": "but",
+        "weight": 4.1543
+      },
+      {
+        "term": "however",
+        "weight": 3.2051
+      },
+      {
+        "term": "not",
+        "weight": 2.2263
+      },
+      {
+        "term": "okay",
+        "weight": 2.0242
+      },
+      {
+        "term": "ok",
+        "weight": 2.0161
+      },
+      {
+        "term": "not very",
+        "weight": 1.9179
+      },
+      {
+        "term": "three star",
+        "weight": 1.839
+      },
+      {
+        "term": "though",
+        "weight": 1.7552
+      },
+      {
+        "term": "meh",
+        "weight": 1.5598
+      },
+      {
+        "term": "pretty",
+        "weight": 1.5053
+      },
+      {
+        "term": "not bad",
+        "weight": 1.4638
+      },
+      {
+        "term": "not say",
+        "weight": 1.4133
+      }
+    ],
+    "positive": [
+      {
+        "term": "love",
+        "weight": 5.7311
+      },
+      {
+        "term": "great",
+        "weight": 5.5654
+      },
+      {
+        "term": "perfect",
+        "weight": 4.2812
+      },
+      {
+        "term": "easy",
+        "weight": 3.7239
+      },
+      {
+        "term": "good",
+        "weight": 3.5911
+      },
+      {
+        "term": "exactly",
+        "weight": 3.3818
+      },
+      {
+        "term": "nice",
+        "weight": 2.9575
+      },
+      {
+        "term": "perfectly",
+        "weight": 2.8025
+      },
+      {
+        "term": "well",
+        "weight": 2.6609
+      },
+      {
+        "term": "excellent",
+        "weight": 2.5827
+      },
+      {
+        "term": "amazing",
+        "weight": 2.5221
+      },
+      {
+        "term": "not too",
+        "weight": 2.4582
+      }
+    ]
+  }
+}

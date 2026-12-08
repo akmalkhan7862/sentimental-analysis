@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Model Performance{% endblock %}
+{% block page_title %}Model Performance & Evaluation{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('dashboard.analyze') }}" class="btn btn-accent">Test Model Live</a>
+{% endblock %}
+
+{% block content %}
+  {% if not metrics %}
+    <div class="surface-card mb-4">
+      <div class="surface-card-body">
+        <h2 class="h6 fw-semibold mb-2">Custom ML Model Not Trained Yet</h2>
+        <p class="text-secondary mb-3" style="font-size: 13.5px;">
+          Run the offline training pipeline to generate <code>ml/artifacts/model.joblib</code> and genuine test-set evaluation metrics:
+        </p>
+        <pre class="p-3 rounded border mb-0" style="background-color: var(--bg-canvas); font-size: 12.5px;">python ml/train.py
+flask init-db</pre>
+      </div>
+    </div>
+  {% else %}
+    <!-- Model Metadata Header -->
+    <div class="surface-card mb-4">
+      <div class="surface-card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <div class="text-muted" style="font-size: 12px;">Active Pipeline</div>
+          <div class="fw-semibold" style="font-size: 15px;">{{ metrics.algorithm }}</div>
+          <div class="text-secondary tabular-nums" style="font-size: 12.5px;">
+            Version: <code>{{ metrics.model_version }}</code> &middot; Dataset: <code>{{ metrics.dataset_name }}</code>
+          </div>
+        </div>
+        <div class="d-flex gap-4 tabular-nums">
+          <div>
+            <div class="text-muted" style="font-size: 11.5px;">Train Samples</div>
+            <div class="fw-semibold">{{ metrics.train_count }}</div>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size: 11.5px;">Held-out Test</div>
+            <div class="fw-semibold">{{ metrics.test_count }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Evaluation KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Test Accuracy</div>
+          <div class="kpi-value tabular-nums">{{ (metrics.accuracy * 100)|round(1) }}%</div>
+          <div class="kpi-meta">Overall held-out split</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Macro Precision</div>
+          <div class="kpi-value tabular-nums">{{ (metrics.precision_macro * 100)|round(1) }}%</div>
+          <div class="kpi-meta">Unweighted class mean</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Macro Recall</div>
+          <div class="kpi-value tabular-nums">{{ (metrics.recall_macro * 100)|round(1) }}%</div>
+          <div class="kpi-meta">Unweighted class mean</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Macro F1-Score</div>
+          <div class="kpi-value tabular-nums">{{ (metrics.f1_macro * 100)|round(1) }}%</div>
+          <div class="kpi-meta">Balanced 3-class score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confusion Matrix + Per-Class Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-5">
+        <div class="surface-card h-100">
+          <div class="surface-card-header">
+            <h2 class="surface-card-title">Confusion Matrix (Test Set)</h2>
+            <span class="text-muted" style="font-size: 12px;">Rows: Actual &middot; Cols: Predicted</span>
+          </div>
+          <div class="surface-card-body">
+            {% set labels = metrics.confusion_matrix.labels %}
+            {% set matrix = metrics.confusion_matrix.matrix %}
+            <table class="cm-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>Actual \ Pred</th>
+                  {% for lbl in labels %}
+                    <th class="text-capitalize">{{ lbl }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row_lbl in labels %}
+                  {% set r_idx = loop.index0 %}
+                  <tr>
+                    <th class="text-capitalize">{{ row_lbl }}</th>
+                    {% for col_val in matrix[r_idx] %}
+                      <td class="{% if loop.index0 == r_idx %}cm-diag{% endif %}">{{ col_val }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="surface-card h-100">
+          <div class="surface-card-header">
+            <h2 class="surface-card-title">Per-Class Evaluation Metrics</h2>
+          </div>
+          <div class="surface-card-body">
+            <div class="table-responsive mb-3">
+              <table class="data-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cls_name, cls_stats in metrics.classification_report.items() %}
+                    <tr>
+                      <td><span class="sentiment-badge is-{{ cls_name }}">{{ cls_name }}</span></td>
+                      <td>{{ (cls_stats.precision * 100)|round(1) }}%</td>
+                      <td>{{ (cls_stats.recall * 100)|round(1) }}%</td>
+                      <td class="fw-semibold">{{ (cls_stats.f1_score * 100)|round(1) }}%</td>
+                      <td>{{ cls_stats.support }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div style="height: 170px;">
+              <canvas id="perClassChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Weighted TF-IDF N-Grams -->
+    <div class="surface-card">
+      <div class="surface-card-header">
+        <h2 class="surface-card-title">Top Weighted TF-IDF Features by Class</h2>
+        <span class="text-muted" style="font-size: 12px;">Highest Logistic Regression coefficients</span>
+      </div>
+      <div class="surface-card-body">
+        <div class="row g-3">
+          {% for cls_name in ['positive', 'neutral', 'negative'] %}
+            <div class="col-md-4">
+              <div class="mb-2">
+                <span class="sentiment-badge is-{{ cls_name }}">{{ cls_name }}</span>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for feat in metrics.top_features.get(cls_name, []) %}
+                  <span class="term-chip">
+                    <span>{{ feat.term }}</span>
+                    <span class="text-muted tabular-nums">+{{ feat.weight }}</span>
+                  </span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if metrics %}
+    <script id="model-metrics-data" type="application/json">{{ metrics | tojson }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if metrics %}
+    <script>
+      (function () {
+        const el = document.getElementById("model-metrics-data");
+        const canvas = document.getElementById("perClassChart");
+        if (!el || !canvas) return;
+        const data = JSON.parse(el.textContent);
+        const labels = Object.keys(data.classification_report || {});
+        const precision = labels.map((l) => +(data.classification_report[l].precision * 100).toFixed(1));
+        const recall = labels.map((l) => +(data.classification_report[l].recall * 100).toFixed(1));
+        const f1 = labels.map((l) => +(data.classification_report[l].f1_score * 100).toFixed(1));
+
+        new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: labels.map((l) => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [
+              { label: "Precision %", data: precision, backgroundColor: "#94a3b8", borderRadius: 4 },
+              { label: "Recall %", data: recall, backgroundColor: "#60a5fa", borderRadius: 4 },
+              { label: "F1-Score %", data: f1, backgroundColor: "#2563eb", borderRadius: 4 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false } },
+            },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+            },
+          },
+        });
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

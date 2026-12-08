@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Overview{% endblock %}
+{% block page_title %}Analytics Overview{% endblock %}
+{% block page_subtitle %}
+  <div class="topbar-subtitle">Corpus sentiment distribution, longitudinal trends, and recent classifications</div>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('dashboard.bulk') }}" class="btn btn-neutral">Upload CSV</a>
+  <a href="{{ url_for('dashboard.analyze') }}" class="btn btn-accent">Analyze Review</a>
+{% endblock %}
+
+{% block content %}
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card is-primary">
+        <div class="kpi-label">Total Reviews</div>
+        <div class="kpi-value">{{ summary.kpis.total_reviews }}</div>
+        <div class="kpi-meta"><span class="font-mono">{{ summary.kpis.batch_count }}</span> bulk batch(es)</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card is-positive">
+        <div class="kpi-label">Positive Share</div>
+        <div class="kpi-value">{{ summary.kpis.positive_share }}%</div>
+        <div class="kpi-meta"><span class="font-mono">{{ summary.kpis.positive_count }}</span> positive reviews</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card is-neutral">
+        <div class="kpi-label">Neutral Share</div>
+        <div class="kpi-value">{{ summary.kpis.neutral_share }}%</div>
+        <div class="kpi-meta"><span class="font-mono">{{ summary.kpis.neutral_count }}</span> neutral reviews</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card is-negative">
+        <div class="kpi-label">Negative Share</div>
+        <div class="kpi-value">{{ summary.kpis.negative_share }}%</div>
+        <div class="kpi-meta"><span class="font-mono">{{ summary.kpis.negative_count }}</span> negative reviews</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Sentiment Trend (Last 30 Days)</h2>
+          <span class="surface-card-meta">DAILY VOLUME</span>
+        </div>
+        <div class="surface-card-body">
+          {% if summary.trend.labels %}
+            <div class="chart-box">
+              <canvas id="trendChart"></canvas>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-title">No trend data yet</div>
+              <div style="font-size: 13px;">Analyze a review or upload a CSV to populate daily sentiment trends.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Class Distribution</h2>
+          <span class="surface-card-meta">3-CLASS SPLIT</span>
+        </div>
+        <div class="surface-card-body">
+          {% if summary.kpis.total_reviews > 0 %}
+            <div class="chart-box">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-title">No reviews analyzed</div>
+              <div style="font-size: 13px;">Class breakdown appears here once reviews are saved.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Breakdown + Recent Table -->
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Top Products by Sentiment</h2>
+          <span class="surface-card-meta">TOP 6</span>
+        </div>
+        <div class="surface-card-body">
+          {% if summary.product_breakdown.labels %}
+            <div class="chart-box">
+              <canvas id="productChart"></canvas>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-title">No product breakdown yet</div>
+              <div style="font-size: 13px;">Include a product name when analyzing reviews to compare items.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="surface-card h-100">
+        <div class="surface-card-header">
+          <h2 class="surface-card-title">Recent Analyses</h2>
+          <a href="{{ url_for('dashboard.history') }}" class="text-decoration-none font-mono" style="font-size: 11.5px; color: var(--accent);">View all &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          {% if summary.recent_reviews %}
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product / Review</th>
+                  <th>Sentiment</th>
+                  <th>Confidence</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in summary.recent_reviews %}
+                  {% set ml = item.results.get('custom_ml') %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold" style="font-size: 13px;">{{ item.product_name or 'Unspecified product' }}</div>
+                      <div class="text-muted text-truncate" style="max-width: 280px; font-size: 12px;">{{ item.review_text }}</div>
+                    </td>
+                    <td>
+                      {% if ml and ml.status == 'success' %}
+                        <span class="sentiment-badge is-{{ ml.predicted_label }}">{{ ml.predicted_label }}</span>
+                      {% elif ml %}
+                        <span class="text-danger" style="font-size: 12px;">Failed</span>
+                      {% else %}
+                        <span class="text-muted">—</span>
+                      {% endif %}
+                    </td>
+                    <td class="tabular-nums text-secondary" style="font-size: 12px;">
+                      {% if ml and ml.overall_confidence is not none %}
+                        {{ (ml.overall_confidence * 100)|round(1) }}%
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+                    <td class="font-mono text-muted text-uppercase" style="font-size: 11px;">{{ item.source }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <div class="empty-state">
+              <div class="empty-state-title">No recent analyses</div>
+              <div style="font-size: 13px;" class="mb-3">Start by running your first product review classification.</div>
+              <a href="{{ url_for('dashboard.analyze') }}" class="btn btn-sm btn-accent">Analyze a Review</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="dashboard-chart-data" type="application/json">{{ summary | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Review History{% endblock %}
+{% block page_title %}Review History{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('api.export_history_csv', q=filters.q, sentiment=filters.sentiment, source=filters.source) }}" class="btn btn-neutral">Export Filtered CSV</a>
+  <a href="{{ url_for('dashboard.analyze') }}" class="btn btn-accent">New Analysis</a>
+{% endblock %}
+
+{% block content %}
+  <!-- Filter Bar -->
+  <div class="surface-card mb-4">
+    <div class="surface-card-body py-3">
+      <form method="get" action="{{ url_for('dashboard.history') }}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label for="filter-q" class="form-label-sm">Search</label>
+          <input type="text" class="form-control" id="filter-q" name="q" value="{{ filters.q }}" placeholder="Search review text or product...">
+        </div>
+        <div class="col-sm-6 col-md-3">
+          <label for="filter-sentiment" class="form-label-sm">Sentiment</label>
+          <select class="form-select" id="filter-sentiment" name="sentiment">
+            <option value="">All</option>
+            {% for s in ['positive', 'neutral', 'negative'] %}
+              <option value="{{ s }}" {% if filters.sentiment == s %}selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+          <label for="filter-source" class="form-label-sm">Source</label>
+          <select class="form-select" id="filter-source" name="source">
+            <option value="">All</option>
+            <option value="single" {% if filters.source == 'single' %}selected{% endif %}>Single</option>
+            <option value="csv" {% if filters.source == 'csv' %}selected{% endif %}>CSV Bulk</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-accent flex-grow-1">Filter</button>
+          <a href="{{ url_for('dashboard.history') }}" class="btn btn-neutral">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="surface-card">
+    <div class="surface-card-header">
+      <h2 class="surface-card-title">Stored Reviews</h2>
+      <span class="text-muted tabular-nums" style="font-size: 12px;">{{ pagination.total }} matching record(s)</span>
+    </div>
+
+    <div class="table-responsive">
+      {% if reviews %}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Review</th>
+              <th>Sentiment</th>
+              <th>Confidence</th>
+              <th>Source</th>
+              <th>Date</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in reviews %}
+              {% set ml = item.results.get('custom_ml') %}
+              <tr data-review-row="{{ item.id }}">
+                <td>
+                  <div class="fw-medium">{{ item.product_name or 'Unspecified' }}</div>
+                  {% if item.product_category %}
+                    <div class="text-muted" style="font-size: 11.5px;">{{ item.product_category }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="text-truncate" style="max-width: 340px;" title="{{ item.review_text }}">{{ item.review_text }}</div>
+                </td>
+                <td>
+                  {% if ml and ml.status == 'success' %}
+                    <span class="sentiment-badge is-{{ ml.predicted_label }}">{{ ml.predicted_label }}</span>
+                  {% elif ml %}
+                    <span class="text-danger" style="font-size: 12px;">Error</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="tabular-nums text-secondary" style="font-size: 12.5px;">
+                  {% if ml and ml.overall_confidence is not none %}
+                    {{ (ml.overall_confidence * 100)|round(1) }}%
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td class="text-muted text-uppercase" style="font-size: 11.5px;">{{ item.source }}</td>
+                <td class="text-muted tabular-nums" style="font-size: 12px; white-space: nowrap;">
+                  {{ item.created_at[:10] if item.created_at else '' }}
+                </td>
+                <td class="text-end" style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm btn-neutral inspect-review-btn" data-review-id="{{ item.id }}">Inspect</button>
+                  <button type="button" class="btn btn-sm btn-neutral text-danger delete-review-btn" data-review-id="{{ item.id }}">Delete</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-title">No matching reviews</div>
+          <div style="font-size: 13px;">Try clearing your search filters or analyze a new review.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+      <div class="surface-card-header border-top border-bottom-0">
+        <span class="text-muted tabular-nums" style="font-size: 12px;">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        <div class="d-flex gap-1">
+          {% if pagination.has_prev %}
+            <a class="btn btn-sm btn-neutral" href="{{ url_for('dashboard.history', page=pagination.prev_num, q=filters.q, sentiment=filters.sentiment, source=filters.source) }}">Previous</a>
+          {% endif %}
+          {% if pagination.has_next %}
+            <a class="btn btn-sm btn-neutral" href="{{ url_for('dashboard.history', page=pagination.next_num, q=filters.q, sentiment=filters.sentiment, source=filters.source) }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Review Detail Slide-over Drawer -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="reviewDetailDrawer" aria-labelledby="reviewDetailTitle" style="width: 480px;">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fw-semibold" id="reviewDetailTitle" style="font-size: 15px;">Review Analysis Detail</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" id="reviewDetailBody">
+      <div class="text-muted" style="font-size: 13px;">Select a review to inspect details.</div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}
